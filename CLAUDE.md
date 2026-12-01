@@ -5,9 +5,18 @@ Working title; Arno may rename it. This file is the short version. **`PLAN.md` i
 ## What this is
 A battery-powered desk display: Raspberry Pi Pico 2 W + Waveshare 2.66" black/white e-paper module. It shows data from Arno's homelab Prometheus (Tempest rack fan controller, planet exporter, node_exporter hosts) plus clock and debug info. An MPU6050 switches pages by device orientation and wakes it on movement. Firmware is C++ on the Pico SDK.
 
-## Status (1 Dec 2026)
-- Planning is finished. **No code exists yet.** This folder holds only the plan.
-- Next step: Phase 0 in `PLAN.md` (clarify the few open items, scaffold the repo).
+## Status (paused 1 Dec 2026, evening)
+- Planning is finished. **No code exists yet.** The repo holds `PLAN.md`, this file, `.gitignore`, `LICENSE` (MIT).
+- Phase 0 has started: discovery is done (below), the question batch was sent to Arno, **no answers yet**.
+- **Resume here:** re-send the open questions below in one batch, wait for answers, then scaffold (skeleton, pinned SDK, presets `pico2_w` / `pico_w` / `host`, `docs/decisions.md`, `secrets.example.cmake`) and fill in the build section at the bottom.
+- The GitHub repo (`iamarno/deskpaper`) is **public**: never commit hostnames, IPs or anything from `secrets.cmake`; keep `deploy/` files generic or placeholder-based.
+
+## Phase 0 discovery (1 Dec 2026)
+- Dev machine: Arno's Mac, Apple Silicon, macOS. No Pico was connected by USB.
+- Toolchain: **not installed** (no `cmake`, `ninja`, `arm-none-eabi-gcc`, `picotool`). Homebrew is there; `libpng` is installed. Only Pico SDK on disk is PlatformIO's bundled copy — do not use it; pin our own SDK in the repo.
+- Tempest repo: `~/git/github/tempest`. MicroPython, so no C++ toolchain to copy. Metric names (an API there, see its CLAUDE.md): `rack_temperature_celsius`, `rack_humidity_percent`, `rack_pressure_hpa`, `fan_duty_percent`, `fan_step`, `fan_rpm`, `fan_info{step}`. Grafana/alert files in its `monitoring/`.
+- planet-exporter repo: `~/git/github/planet-exporter` (Python). More metrics than PLAN.md lists, e.g. `planet_next_set_timestamp_seconds`, `planet_illuminated_fraction`, `planet_distance_au`, `planet_twilight_timestamp_seconds`, `planet_solar_noon_*`. Confirm against the live Prometheus before use.
+- picolog: **not found** on this Mac or under that name on Arno's GitHub. No MPU6050 C++ code to reuse yet. (His GitHub also has `snowball`: MicroPython + e-paper, 2023 — maybe worth a look for panel notes, not code.)
 
 ## Decided — do not re-ask
 - Board: Pico 2 W (RP2350), headers soldered. `pico_w` stays as a fallback build preset.
@@ -22,18 +31,19 @@ A battery-powered desk display: Raspberry Pi Pico 2 W + Waveshare 2.66" black/wh
 - Display driver: written fresh. Waveshare's GPL demo is reference only; never copy it into the repo.
 - Device self-metrics go to Prometheus through a Pushgateway (in v1).
 
-## Ask Arno at the start (one batch)
-1. Prometheus URL and WiFi credentials (they go into the gitignored secrets file, never into git).
-2. Where the Pushgateway should run. Do not change anything on his hosts without asking.
+## Open questions for Arno (send in one batch; none answered yet)
+1. Prometheus URL. WiFi credentials: don't take them in chat — create `secrets.cmake` from the example and let Arno fill it in.
+2. Where the Pushgateway should run (Docker Compose next to Prometheus?). Only write `deploy/` files; do not change anything on his hosts without asking.
 3. Has the Raspberry Pi Debug Probe arrived? (Ordered 21 Nov. The low-power spike in Phase 2 waits for it.)
 4. Which battery parts has he bought so far (charger board, holder, cell, diode)?
-5. Which machine is this running on, and is the Pico 2 W connected to it by USB?
-6. Are the picolog, Tempest and planet-exporter repos on this machine? If yes, where? Reuse their conventions, toolchain setup and MPU6050 code.
+5. Will he connect the Pico 2 W to this Mac by USB (so Claude can flash and read logs)?
+6. Where is picolog (other machine, other repo name)?
 7. Which MPU6050 breakout board (e.g. GY-521 with power LED)?
+8. OK to install the toolchain via Homebrew (`cmake`, `ninja`, `arm-none-eabi-gcc`, `picotool`)? SDK itself gets pinned in the repo.
 
 ## Rules
 - Work phase by phase. Stop and report at the end of each phase; wait for Arno's go.
-- Commit locally in small steps. **Arno pushes himself** — do not push, do not set up remotes.
+- Commit locally in small steps. **Arno pushes himself** — do not push unless he asks in that session; do not set up remotes.
 - Never commit secrets. Never guess hostnames, metric names or hardware details — ask, or discover them (Prometheus API, existing repos).
 - Measure instead of trusting forum numbers; record results in `docs/`.
 - Arno handles the hardware and current measurements. The e-paper panel can only be checked by him or through the host simulator, so build the simulator first (Phase 1) and show him PNGs.
