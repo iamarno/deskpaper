@@ -1,0 +1,45 @@
+# Build output (CMake presets: pico2_w, pico_w, host)
+/build/
+/build-*/
+/out/
+CMakeUserPresets.json
+*.uf2
+*.elf
+*.elf.map
+*.bin
+*.hex
+*.dis
+
+# Secrets: WiFi credentials, Prometheus/Pushgateway URLs (secrets.example.cmake IS committed)
+secrets.cmake
+.env
+.env.*
+
+# Simulator output (PNG renders are generated, not source)
+/sim-out/
+/tools/sim/out/
+
+# Python (font generator script)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors / IDE / tooling caches
+.vscode/
+.idea/
+.cache/
+.clangd/
+compile_commands.json
+*.swp
+*~
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Logs, captured UART output, measurement scratch
+*.log
+
+# Claude Code local settings
+.claude/settings.local.json
